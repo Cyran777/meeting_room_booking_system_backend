@@ -22,11 +22,6 @@ export class UserService {
   @Inject(RedisService)
   private redisService: RedisService;
 
-  async captcha(user: RegisterUserDto) {
-    await this.redisService.set(`captcha_${user.email}`, 'ab12');
-    return '验证码已发送';
-  }
-
   async register(user: RegisterUserDto) {
     const captcha = await this.redisService.get(`captcha_${user.email}`);
     if (!captcha) {
