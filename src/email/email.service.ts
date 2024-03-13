@@ -1,20 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
-
-const QQ_MAIL_ADDRESS = '790707712@qq.com';
-const QQ_MAIL_CODE = 'puusomuyggepbeda';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class EmailService {
   transporter: Transporter;
-  constructor() {
+
+  constructor(private configService: ConfigService) {
     this.transporter = createTransport({
-      host: 'smtp.qq.com',
-      port: 587,
+      host: this.configService.get('nodemailer_host'),
+      port: this.configService.get('nodemailer_port'),
       secure: false,
       auth: {
-        user: QQ_MAIL_ADDRESS,
-        pass: QQ_MAIL_CODE,
+        user: this.configService.get('nodemailer_auth_user'),
+        pass: this.configService.get('nodemailer_auth_pass'),
       },
     });
   }
@@ -22,7 +21,7 @@ export class EmailService {
     await this.transporter.sendMail({
       from: {
         name: 'Cyran',
-        address: QQ_MAIL_ADDRESS,
+        address: this.configService.get('nodemailer_auth_user'),
       },
       to,
       subject,
