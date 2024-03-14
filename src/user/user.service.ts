@@ -13,7 +13,9 @@ import { RedisService } from '../redis/redis.service';
 import { md5 } from '../utils';
 import { Role } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
-import { LoginUserDto, LoginUserVo } from './dto/login.dto';
+import { LoginUserDto, LoginUserVo, UserInfo } from './dto/login.dto';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class UserService {
@@ -30,6 +32,12 @@ export class UserService {
 
   @Inject(RedisService)
   private redisService: RedisService;
+
+  @Inject(JwtService)
+  private jwtService: JwtService;
+
+  @Inject(ConfigService)
+  private configService: ConfigService;
 
   async register(user: RegisterUserDto) {
     const captcha = await this.redisService.get(`captcha_${user.email}`);
@@ -80,28 +88,47 @@ export class UserService {
     }
 
     const vo = new LoginUserVo();
-    vo.userInfo = {
-      id: user.id,
-      username: user.username,
-      nickName: user.nickName,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      headPic: user.headPic,
-      createTime: user.createTime,
-      isFrozen: user.isFrozen,
-      isAdmin: user.isAdmin,
-      roles: user.roles.map((item) => item.name),
-      permissions: user.roles.reduce((arr, item) => {
-        item.permissions.forEach((permission) => {
-          if (arr.indexOf(permission) === -1) {
-            arr.push(permission);
-          }
-        });
-        return arr;
-      }, []),
-    };
+    vo.userInfo = formatUserData(user);
+    Object.assign(vo, this.getToken(vo.userInfo));
 
     return vo;
+  }
+
+  getToken(user: UserInfo) {
+    const accessToken = this.jwtService.sign(
+      {
+        userId: user.id,
+        username: user.username,
+        roles: user.roles,
+        permissions: user.permissions,
+      },
+      {
+        expiresIn: this.configService.get('jwt_access_token_expires_time'),
+      },
+    );
+    const refreshToken = this.jwtService.sign(
+      {
+        userId: user.id,
+      },
+      {
+        expiresIn: this.configService.get('jwt_refresh_token_expres_time'),
+      },
+    );
+    return {
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  async findUserById(userId: number, isAdmin?: boolean) {
+    const user = await this.userRepository.findOne({
+      where: {
+        id: userId,
+        isAdmin,
+      },
+      relations: ['roles', 'roles.permissions'],
+    });
+    return formatUserData(user);
   }
 
   async initData() {
@@ -143,4 +170,27 @@ export class UserService {
     await this.roleRepository.save([role1, role2]);
     await this.userRepository.save([user1, user2]);
   }
+}
+
+function formatUserData(user: User) {
+  return {
+    id: user.id,
+    username: user.username,
+    nickName: user.nickName,
+    email: user.email,
+    phoneNumber: user.phoneNumber,
+    headPic: user.headPic,
+    createTime: user.createTime,
+    isFrozen: user.isFrozen,
+    isAdmin: user.isAdmin,
+    roles: user.roles.map((item) => item.name),
+    permissions: user.roles.reduce((arr, item) => {
+      item.permissions.forEach((permission) => {
+        if (arr.indexOf(permission) === -1) {
+          arr.push(permission);
+        }
+      });
+      return arr;
+    }, []),
+  };
 }

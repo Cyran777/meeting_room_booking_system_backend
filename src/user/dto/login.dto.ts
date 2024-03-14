@@ -12,7 +12,7 @@ export class LoginUserDto {
   password: string;
 }
 
-interface UserInfo {
+export interface UserInfo {
   id: number;
 
   username: string;
