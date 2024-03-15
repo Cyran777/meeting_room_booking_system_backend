@@ -13,6 +13,7 @@ import { EmailService } from '../email/email.service';
 import { RedisService } from '../redis/redis.service';
 import { LoginUserDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
+import { RequireLogin, RequirePermission, UserInfo } from '../custom.decorator';
 
 @Controller('user')
 export class UserController {
@@ -75,5 +76,14 @@ export class UserController {
     } catch (e) {
       throw new UnauthorizedException('token 已失效，请重新登录');
     }
+  }
+
+  @Get('aaa')
+  @RequireLogin()
+  @RequirePermission('ccc')
+  aaa(@Query('aa') aa: string, @UserInfo('username') username: string) {
+    console.log(1, aa);
+    console.log(2, username);
+    return 'aaa';
   }
 }
