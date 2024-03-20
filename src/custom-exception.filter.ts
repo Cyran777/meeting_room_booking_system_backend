@@ -18,7 +18,7 @@ export class CustomExceptionFilter implements ExceptionFilter {
       .json({
         code: exception.getStatus(),
         message: 'fail',
-        data: exceptionResponse?.message?.join(', ') || exception.message,
+        data: exceptionResponse?.message?.join?.(', ') || exception.message,
       })
       .end();
   }

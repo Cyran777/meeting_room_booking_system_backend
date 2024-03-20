@@ -1,8 +1,11 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   Inject,
+  ParseIntPipe,
   Post,
   Query,
   UnauthorizedException,
@@ -15,6 +18,7 @@ import { LoginUserDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RequireLogin, RequirePermission, UserInfo } from '../custom.decorator';
 import { UpdateUserDto, UpdateUserPasswordDto } from './dto/update';
+import { generateParseIntPipe } from '../utils';
 
 @Controller('user')
 export class UserController {
@@ -145,5 +149,22 @@ export class UserController {
   async freeze(@Query('id') userId: number) {
     await this.userService.freezeUserById(userId);
     return 'success';
+  }
+
+  @Get('list')
+  async list(
+    @Query('pageNo', new DefaultValuePipe(1), generateParseIntPipe('pageNo'))
+    pageNo: number,
+    @Query(
+      'pageSize',
+      new DefaultValuePipe(2),
+      generateParseIntPipe('pageSize'),
+    )
+    pageSize: number,
+    @Query() rest: Record<string, any>,
+  ) {
+    delete rest.pageNo;
+    delete rest.pageSize;
+    return this.userService.findUsersByPage(pageNo, pageSize, rest);
   }
 }

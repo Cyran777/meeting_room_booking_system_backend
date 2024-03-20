@@ -5,7 +5,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { RegisterUserDto } from './dto/register.dto';
@@ -210,6 +210,38 @@ export class UserService {
     const user = await this.userRepository.findOneBy({ id });
     user.isFrozen = true;
     await this.userRepository.save(user);
+  }
+
+  async findUsersByPage(pageNo: number, pageSize: number, rest) {
+    const skipCount = (pageNo - 1) * pageSize;
+
+    const condition: Record<string, any> = {};
+    Object.keys(rest).forEach((key) => {
+      if (rest[key]) {
+        condition[key] = Like(`%${rest[key]}%`);
+      }
+    });
+
+    const [users, totalCount] = await this.userRepository.findAndCount({
+      select: [
+        'id',
+        'username',
+        'nickName',
+        'email',
+        'phoneNumber',
+        'isFrozen',
+        'headPic',
+        'createTime',
+      ],
+      skip: skipCount,
+      take: pageSize,
+      where: condition,
+    });
+
+    return {
+      users,
+      totalCount,
+    };
   }
 
   async initData() {
