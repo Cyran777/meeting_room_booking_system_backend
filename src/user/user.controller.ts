@@ -19,7 +19,9 @@ import { JwtService } from '@nestjs/jwt';
 import { RequireLogin, RequirePermission, UserInfo } from '../custom.decorator';
 import { UpdateUserDto, UpdateUserPasswordDto } from './dto/update';
 import { generateParseIntPipe } from '../utils';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('用户管理模块')
 @Controller('user')
 export class UserController {
   @Inject(EmailService)
