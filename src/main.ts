@@ -24,6 +24,10 @@ async function bootstrap() {
       new DocumentBuilder()
         .setTitle('会议室预订系统')
         .setDescription('api 接口文档')
+        .addBearerAuth({
+          type: 'http',
+          description: '基于 JWT 的认证',
+        })
         .setVersion('1.0')
         .build(),
     ),
