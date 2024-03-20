@@ -140,4 +140,10 @@ export class UserController {
     });
     return '发送成功';
   }
+
+  @Post('freeze')
+  async freeze(@Query('id') userId: number) {
+    await this.userService.freezeUserById(userId);
+    return 'success';
+  }
 }

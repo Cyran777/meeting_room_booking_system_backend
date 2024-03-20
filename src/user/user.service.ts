@@ -206,6 +206,12 @@ export class UserService {
     }
   }
 
+  async freezeUserById(id: number) {
+    const user = await this.userRepository.findOneBy({ id });
+    user.isFrozen = true;
+    await this.userRepository.save(user);
+  }
+
   async initData() {
     const user1 = new User();
     user1.username = 'zhangsan';
