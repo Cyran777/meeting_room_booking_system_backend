@@ -11,7 +11,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Permission } from './user/entities/permission.entity';
 
-interface JwtUserData {
+export interface JwtUserData {
   userId: number;
   username: string;
   roles: string[];
@@ -46,6 +46,7 @@ export class LoginGuard implements CanActivate {
     }
 
     const authorization = request.headers.authorization;
+    console.log('---authorization', authorization);
     if (!authorization) {
       throw new UnauthorizedException('用户未登录');
     }

@@ -4,6 +4,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { JwtUserData } from './login.guard';
 
 export const RequireLogin = () => SetMetadata('require-login', true);
 
@@ -11,7 +12,7 @@ export const RequirePermission = (...permissions: string[]) =>
   SetMetadata('require-permission', permissions);
 
 export const UserInfo = createParamDecorator(
-  (data: string, ctx: ExecutionContext) => {
+  (data: keyof JwtUserData, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest<Request>();
     if (!request.user) {
       return null;

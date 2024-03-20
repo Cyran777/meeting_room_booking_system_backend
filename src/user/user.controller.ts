@@ -14,6 +14,7 @@ import { RedisService } from '../redis/redis.service';
 import { LoginUserDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RequireLogin, RequirePermission, UserInfo } from '../custom.decorator';
+import { UpdateUserDto, UpdateUserPasswordDto } from './dto/update';
 
 @Controller('user')
 export class UserController {
@@ -78,12 +79,65 @@ export class UserController {
     }
   }
 
-  @Get('aaa')
+  @Get('info')
   @RequireLogin()
-  @RequirePermission('ccc')
-  aaa(@Query('aa') aa: string, @UserInfo('username') username: string) {
-    console.log(1, aa);
-    console.log(2, username);
-    return 'aaa';
+  async info(@UserInfo('userId') userId: number) {
+    return await this.userService.findUserDetailById(userId);
+  }
+
+  @Post('update_password')
+  @RequireLogin()
+  async updatePassword(
+    @UserInfo('userId') userId: number,
+    @Body() passwordDto: UpdateUserPasswordDto,
+  ) {
+    console.log(passwordDto);
+    return await this.userService.updatePassword(userId, passwordDto);
+  }
+
+  @Get('update_password/ccaptcha')
+  async getUpdate_password(@Query('address') address: string) {
+    const code = Math.random().toString().slice(2, 8);
+
+    await this.redisService.set(
+      `update_password_captcha_${address}`,
+      code,
+      5 * 60,
+    );
+
+    await this.emailService.sendMail({
+      to: address,
+      subject: '更改密码验证码',
+      html: `<p>你的验证码是${code}</p>`,
+    });
+
+    return '发送成功';
+  }
+
+  @Post(['update', 'admin/update'])
+  @RequireLogin()
+  async update(
+    @UserInfo('userId') userId: number,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return await this.userService.update(userId, updateUserDto);
+  }
+
+  @Get('update/captcha')
+  async updateCaptcha(@Query('address') address: string) {
+    const code = Math.random().toString().slice(2, 8);
+
+    await this.redisService.set(
+      `update_user_captcha_${address}`,
+      code,
+      10 * 60,
+    );
+
+    await this.emailService.sendMail({
+      to: address,
+      subject: '更改用户信息验证码',
+      html: `<p>你的验证码是 ${code}</p>`,
+    });
+    return '发送成功';
   }
 }
