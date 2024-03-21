@@ -16,6 +16,8 @@ async function bootstrap() {
   app.useGlobalFilters(new UnLoginFilter());
   app.useGlobalFilters(new CustomExceptionFilter());
 
+  app.enableCors();
+
   SwaggerModule.setup(
     'api-doc',
     app,
