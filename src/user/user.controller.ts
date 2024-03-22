@@ -75,13 +75,13 @@ export class UserController {
 
     await this.redisService.set(`captcha_${address}`, code, 5 * 60);
 
-    await this.emailService.sendMail({
-      to: address,
-      subject: '注册验证码',
-      html: `<p>你的注册验证码是${code}</p>`,
-    });
+    // await this.emailService.sendMail({
+    //   to: address,
+    //   subject: '注册验证码',
+    //   html: `<p>你的注册验证码是${code}</p>`,
+    // });
 
-    return '发送成功';
+    return '发送成功，验证码为' + code;
   }
 
   @Get('init-data')
@@ -154,16 +154,12 @@ export class UserController {
   }
 
   @Post('update_password')
-  @RequireLogin()
-  async updatePassword(
-    @UserInfo('userId') userId: number,
-    @Body() passwordDto: UpdateUserPasswordDto,
-  ) {
+  async updatePassword(@Body() passwordDto: UpdateUserPasswordDto) {
     console.log(passwordDto);
-    return await this.userService.updatePassword(userId, passwordDto);
+    return await this.userService.updatePassword(passwordDto);
   }
 
-  @Get('update_password/ccaptcha')
+  @Get('update_password/captcha')
   async getUpdate_password(@Query('address') address: string) {
     const code = Math.random().toString().slice(2, 8);
 
@@ -173,13 +169,13 @@ export class UserController {
       5 * 60,
     );
 
-    await this.emailService.sendMail({
-      to: address,
-      subject: '更改密码验证码',
-      html: `<p>你的验证码是${code}</p>`,
-    });
+    // await this.emailService.sendMail({
+    //   to: address,
+    //   subject: '更改密码验证码',
+    //   html: `<p>你的验证码是${code}</p>`,
+    // });
 
-    return '发送成功';
+    return '发送成功' + code;
   }
 
   @Post(['update', 'admin/update'])
