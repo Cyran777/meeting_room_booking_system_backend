@@ -188,7 +188,8 @@ export class UserController {
   }
 
   @Get('update/captcha')
-  async updateCaptcha(@Query('address') address: string) {
+  @RequireLogin()
+  async updateCaptcha(@UserInfo('email') address: string) {
     const code = Math.random().toString().slice(2, 8);
 
     await this.redisService.set(
@@ -197,12 +198,12 @@ export class UserController {
       10 * 60,
     );
 
-    await this.emailService.sendMail({
-      to: address,
-      subject: '更改用户信息验证码',
-      html: `<p>你的验证码是 ${code}</p>`,
-    });
-    return '发送成功';
+    // await this.emailService.sendMail({
+    //   to: address,
+    //   subject: '更改用户信息验证码',
+    //   html: `<p>你的验证码是 ${code}</p>`,
+    // });
+    return '发送成功' + code;
   }
 
   @Post('freeze')

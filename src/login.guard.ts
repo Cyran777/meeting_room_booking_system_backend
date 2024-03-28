@@ -15,6 +15,7 @@ import { UnLoginException } from './unlogin.filter';
 export interface JwtUserData {
   userId: number;
   username: string;
+  email: string;
   roles: string[];
   permissions: Permission[];
 }
