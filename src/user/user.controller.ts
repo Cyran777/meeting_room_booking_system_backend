@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   DefaultValuePipe,
@@ -8,6 +9,8 @@ import {
   Post,
   Query,
   UnauthorizedException,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { RegisterUserDto } from './dto/register.dto';
@@ -26,6 +29,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { RefreshTokenVo, UserDetailVo } from './vo/user-info.vo';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Express } from 'express';
+import * as path from 'path';
+import { storage } from '../file-storage';
 
 @ApiTags('用户管理模块')
 @Controller('user')
@@ -227,5 +234,28 @@ export class UserController {
     delete rest.pageNo;
     delete rest.pageSize;
     return this.userService.findUsersByPage(pageNo, pageSize, rest);
+  }
+
+  @Post('upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      dest: 'uploads',
+      limits: {
+        fileSize: 1024 * 1024 * 3,
+      },
+      storage,
+      fileFilter(req, file, callback) {
+        const extname = path.extname(file.originalname);
+        if (['.png', '.jpg', '.gif'].includes(extname)) {
+          callback(null, true);
+        } else {
+          callback(new BadRequestException('只能上传图片'), false);
+        }
+      },
+    }),
+  )
+  uploadFile(@UploadedFile() file: Express.Multer.File) {
+    console.log('file', file);
+    return file.path;
   }
 }
