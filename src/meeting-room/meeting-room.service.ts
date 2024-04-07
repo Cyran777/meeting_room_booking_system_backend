@@ -29,7 +29,7 @@ export class MeetingRoomService {
     room3.equipment = '白板，电视';
     room3.location = '三层东';
 
-    this.repository.save([room1, room2, room3]);
+    this.repository.insert([room1, room2, room3]);
   }
 
   create(createMeetingRoomDto: CreateMeetingRoomDto) {
