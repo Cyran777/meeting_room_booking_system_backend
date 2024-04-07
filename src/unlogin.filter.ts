@@ -17,6 +17,7 @@ export class UnLoginException {
 export class UnLoginFilter implements ExceptionFilter {
   catch(exception: UnLoginException, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
+    response.statusCode = HttpStatus.UNAUTHORIZED;
     response
       .json({
         code: HttpStatus.UNAUTHORIZED,

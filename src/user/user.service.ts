@@ -216,7 +216,7 @@ export class UserService {
 
   async freezeUserById(id: number) {
     const user = await this.userRepository.findOneBy({ id });
-    user.isFrozen = true;
+    user.isFrozen = !user.isFrozen;
     await this.userRepository.save(user);
   }
 

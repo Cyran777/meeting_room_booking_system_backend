@@ -214,12 +214,14 @@ export class UserController {
   }
 
   @Post('freeze')
-  async freeze(@Query('id') userId: number) {
+  @RequireLogin()
+  async freeze(@Body('id') userId: number) {
     await this.userService.freezeUserById(userId);
     return 'success';
   }
 
   @Get('list')
+  @RequireLogin()
   async list(
     @Query('pageNo', new DefaultValuePipe(1), generateParseIntPipe('pageNo'))
     pageNo: number,
@@ -231,6 +233,7 @@ export class UserController {
     pageSize: number,
     @Query() rest: Record<string, any>,
   ) {
+    console.log('===', pageNo, pageSize, rest);
     delete rest.pageNo;
     delete rest.pageSize;
     return this.userService.findUsersByPage(pageNo, pageSize, rest);
