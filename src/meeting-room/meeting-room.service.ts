@@ -73,10 +73,16 @@ export class MeetingRoomService {
     if (!room) {
       throw new BadRequestException('会议室不存在');
     }
-    return await this.repository.update(
-      { id: updateMeetingRoomDto.id },
-      updateMeetingRoomDto,
-    );
+    room.name = updateMeetingRoomDto.name;
+    room.capacity = updateMeetingRoomDto.capacity;
+    room.location = updateMeetingRoomDto.location;
+    if (updateMeetingRoomDto.description) {
+      room.description = updateMeetingRoomDto.description;
+    }
+    if (updateMeetingRoomDto.equipment) {
+      room.equipment = updateMeetingRoomDto.equipment;
+    }
+    return await this.repository.update({ id: updateMeetingRoomDto.id }, room);
   }
 
   async remove(id: number) {
