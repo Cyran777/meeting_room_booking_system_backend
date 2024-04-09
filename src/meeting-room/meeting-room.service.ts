@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateMeetingRoomDto } from './dto/create-meeting-room.dto';
 import { UpdateMeetingRoomDto } from './dto/update-meeting-room.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MeetingRoom } from './entities/meeting-room.entity';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 
 @Injectable()
 export class MeetingRoomService {
@@ -32,23 +32,54 @@ export class MeetingRoomService {
     this.repository.insert([room1, room2, room3]);
   }
 
-  create(createMeetingRoomDto: CreateMeetingRoomDto) {
-    return 'This action adds a new meetingRoom';
+  async create(createMeetingRoomDto: CreateMeetingRoomDto) {
+    const room = await this.repository.findOneBy({
+      name: createMeetingRoomDto.name,
+    });
+    if (room) {
+      throw new BadRequestException('会议室名称已存在');
+    }
+    return await this.repository.insert(createMeetingRoomDto);
   }
 
-  findAll() {
-    return `This action returns all meetingRoom`;
+  async findAll(pageNo: number, pageSize: number, query: Record<string, any>) {
+    const skipCount = (pageNo - 1) * pageSize;
+
+    const condition: Record<string, any> = {};
+    if (query?.name) condition.name = Like(`%${query.name}%`);
+    if (query?.equipment) condition.equipment = Like(`%${query.equipment}%`);
+    if (query?.capacity) condition.capacity = query.capacity;
+
+    const [meetingRooms, totalCount] = await this.repository.findAndCount({
+      skip: skipCount,
+      take: pageSize,
+      where: condition,
+    });
+
+    return {
+      meetingRooms,
+      totalCount,
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} meetingRoom`;
+  async findOne(id: number) {
+    return await this.repository.findOneBy({ id });
   }
 
-  update(id: number, updateMeetingRoomDto: UpdateMeetingRoomDto) {
-    return `This action updates a #${id} meetingRoom`;
+  async update(updateMeetingRoomDto: UpdateMeetingRoomDto) {
+    const room = await this.repository.findOneBy({
+      id: updateMeetingRoomDto.id,
+    });
+    if (!room) {
+      throw new BadRequestException('会议室不存在');
+    }
+    return await this.repository.update(
+      { id: updateMeetingRoomDto.id },
+      updateMeetingRoomDto,
+    );
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} meetingRoom`;
+  async remove(id: number) {
+    return await this.repository.delete(id);
   }
 }
